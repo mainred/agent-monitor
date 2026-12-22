@@ -1,13 +1,14 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Runtime.InteropServices;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
-namespace ScoutChatMonitor;
+namespace AgentSessionMonitor;
 
 internal static class Program
 {
-    internal const string AppName = "Agent Monitor";
+    internal const string AppName = "Agent Session Monitor";
+    // Keep the existing taskbar/singleton identity so upgraded and older launchers cannot duplicate the app.
     internal const string AppUserModelId = "AgentMonitor.Desktop";
 
     internal static readonly JsonSerializerOptions JsonOptions = new()
@@ -27,11 +28,11 @@ internal static class Program
             if (options.Help)
             {
                 const string help = """
-                    Agent Monitor
+                    Agent Session Monitor
 
-                    AgentMonitor.exe [--root <path>] [--vscode-root <path>] [--copilot-root <path>]
-                    AgentMonitor.exe [source options] --snapshot-json
-                    AgentMonitor.exe [source options] --smoke-test <absolute-output-directory>
+                    AgentSessionMonitor.exe [--root <path>] [--vscode-root <path>] [--copilot-root <path>]
+                    AgentSessionMonitor.exe [source options] --snapshot-json
+                    AgentSessionMonitor.exe [source options] --smoke-test <absolute-output-directory>
 
                     --root           Isolate a Scout source; other sources require their explicit root options.
                     --vscode-root    Use an alternate VS Code user-data directory containing User.
@@ -39,7 +40,7 @@ internal static class Program
                     --mini           Start in the floating, always-on-top mini window.
                     --silent         Disable sound playback for this launch; attention events still record.
                     --snapshot-json  Write one metadata snapshot to stdout and exit.
-                    --smoke-test     Save agent-monitor.png and agent-monitor.json,
+                    --smoke-test     Save agent-session-monitor.png and agent-session-monitor.json,
                                      then exit. Source errors or a 25-second timeout exit 1.
                     --help           Show this help.
 

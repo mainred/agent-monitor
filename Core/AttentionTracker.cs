@@ -1,4 +1,4 @@
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 public enum AttentionKind
 {

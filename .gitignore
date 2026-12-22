@@ -18,4 +18,5 @@ artifacts/
 .env
 .env.*
 !.env.example
+agent-session-monitor.json
 agent-monitor.json

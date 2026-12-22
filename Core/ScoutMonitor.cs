@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 public sealed class ScoutMonitor : IDisposable
 {

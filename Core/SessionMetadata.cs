@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 internal sealed record SessionMetadata(string Title, string Client, string WorkingDirectory)
 {

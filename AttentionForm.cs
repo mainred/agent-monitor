@@ -1,7 +1,7 @@
 using System.ComponentModel;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
-namespace ScoutChatMonitor;
+namespace AgentSessionMonitor;
 
 public sealed class AttentionForm : Form
 {
@@ -26,8 +26,8 @@ public sealed class AttentionForm : Form
 
     public AttentionForm(Icon icon)
     {
-        Text = "Agent Monitor - Attention";
-        AccessibleName = "Agent Monitor attention";
+        Text = "Agent Session Monitor - Attention";
+        AccessibleName = "Agent Session Monitor attention";
         Icon = icon;
         Font = bodyFont;
         BackColor = Color.FromArgb(13, 23, 38);

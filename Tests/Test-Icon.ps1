@@ -1,4 +1,4 @@
-param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -22,7 +22,7 @@ function Assert-AppIcon([IntPtr]$handle, [string]$message) {
     $expected = $null
     try {
         # Use the Windows decoder for PNG-compressed ICO frames, including high-DPI sizes.
-        $expectedHandle = [MonitorIconTest]::LoadImage([IntPtr]::Zero, (Join-Path $PSScriptRoot '..\Assets\agent-monitor.ico'), 1, $actualIcon.Width, $actualIcon.Height, 0x10)
+        $expectedHandle = [MonitorIconTest]::LoadImage([IntPtr]::Zero, (Join-Path $PSScriptRoot '..\Assets\agent-session-monitor.ico'), 1, $actualIcon.Width, $actualIcon.Height, 0x10)
         if ($expectedHandle -eq [IntPtr]::Zero) { throw 'Could not load reference icon artwork' }
         $expectedIcon = [Drawing.Icon]::FromHandle($expectedHandle)
         $actual = $actualIcon.ToBitmap()
@@ -48,7 +48,7 @@ function Assert-AppIcon([IntPtr]$handle, [string]$message) {
 $largeIcon = [IntPtr]::Zero
 $smallIcon = [IntPtr]::Zero
 $process = $null
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('ScoutMonitor-icon-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-icon-' + [guid]::NewGuid())
 try {
     $count = [MonitorIconTest]::ExtractIconEx([IO.Path]::GetFullPath($Executable), 0, [ref]$largeIcon, [ref]$smallIcon, 1)
     if ($count -ne 2) { throw 'Executable must contain both large and small icons' }
@@ -66,7 +66,7 @@ try {
         Start-Sleep -Milliseconds 100
     } while ([DateTime]::UtcNow -lt $deadline)
     if ($process.MainWindowHandle -eq [IntPtr]::Zero) { throw 'Monitor window did not open' }
-    if ($process.MainWindowTitle -ne 'Agent Monitor') { throw 'Window still uses the old application name' }
+    if ($process.MainWindowTitle -ne 'Agent Session Monitor') { throw 'Window still uses the old application name' }
     foreach ($kind in @(0, 1)) {
         $windowIcon = [IntPtr]::Zero
         $result = [MonitorIconTest]::SendMessageTimeout($process.MainWindowHandle, 0x007F, [IntPtr]$kind, [IntPtr]::Zero, 2, 2000, [ref]$windowIcon)

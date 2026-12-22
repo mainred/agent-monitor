@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
-namespace ScoutChatMonitor;
+namespace AgentSessionMonitor;
 
 internal static class SessionSwitcher
 {

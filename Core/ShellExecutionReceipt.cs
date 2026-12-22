@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 internal enum ShellReceiptKind { Running, Completed, Stopped, UnrecognizedRunning }
 internal sealed record ShellExecutionReceipt(ShellReceiptKind Kind, string? Id, int? ExitCode = null)

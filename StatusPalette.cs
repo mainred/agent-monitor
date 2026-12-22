@@ -1,7 +1,7 @@
 using System.Drawing;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
-namespace ScoutChatMonitor;
+namespace AgentSessionMonitor;
 
 internal readonly record struct StatusAppearance(Color Foreground, Color Background, Color SelectedBackground);
 

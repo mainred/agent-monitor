@@ -1,8 +1,8 @@
 using System.Collections;
 using System.ComponentModel;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
-namespace ScoutChatMonitor;
+namespace AgentSessionMonitor;
 
 /// <summary>A passive mini view. The application owns polling, navigation and the supplied icon.</summary>
 public sealed class MiniMonitorForm : Form
@@ -52,8 +52,8 @@ public sealed class MiniMonitorForm : Form
     {
         ArgumentNullException.ThrowIfNull(icon);
         SuspendLayout();
-        Text = "Agent Monitor — Mini";
-        AccessibleName = "Agent Monitor mini window";
+        Text = "Agent Session Monitor — Mini";
+        AccessibleName = "Agent Session Monitor mini window";
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = _bodyFont;

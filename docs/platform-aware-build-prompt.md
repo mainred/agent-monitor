@@ -1,4 +1,4 @@
-# Build Agent Monitor on your platform
+# Build Agent Session Monitor on your platform
 
 Copy the prompt below into a coding assistant that can inspect your development
 environment and edit files. It describes the product behavior without assuming
@@ -11,7 +11,7 @@ executable works on macOS, Linux, ARM64, or a browser.
 ## Copyable prompt
 
 ```text
-Build a local-first desktop application called Agent Monitor that helps me follow
+Build a local-first desktop application called Agent Session Monitor that helps me follow
 AI coding agents across applications, identify sessions needing attention, and
 return to those sessions.
 
@@ -94,6 +94,10 @@ return to those sessions.
   for recovery, and never store conversation bodies or secret tool arguments.
 - Enforce one interactive instance per user/desktop session. Another launch should
   restore the existing view without losing history or changing its sources.
+- When rebranding an existing installation, preserve its singleton and taskbar
+  compatibility identities. Migrate only validated state to the new data directory
+  with atomic writes, keeping unreadable files and legacy originals recoverable.
+  Never merge unrelated custom-source histories or delete old data automatically.
 
 5. Package for the actual target
 
@@ -101,6 +105,22 @@ return to those sessions.
   that can be validated. Do not describe a Windows EXE as cross-platform.
 - Windows: provide a portable package and a per-user installer without mandatory
   administrator privileges. Startup at sign-in must be opt-in.
+- For this Windows project, use AgentSessionMonitor.exe and the AgentSessionMonitor
+  source namespace; keep AgentSessionMonitor.csproj, Core\AgentSessionMonitor.Core.csproj,
+  and Tests\AgentSessionMonitor.Tests.csproj aligned. Use Assets\agent-session-monitor.ico
+  and Assets\agent-session-monitor.png, packaging\AgentSessionMonitor.iss, and
+  mainred/agent-session-monitor repository links.
+- For the 1.1.0 rename, retain installer AppId
+  {952DB570-FD58-4A77-A60D-ED68FC37E032}, AppUserModelID AgentMonitor.Desktop, and the
+  existing named singleton identity. These legacy identifiers are compatibility
+  contracts, not current branding. Preserve previous installation directories and
+  opted-in tasks. Remove AgentMonitor.exe only in the registered installation
+  being upgraded; replace legacy shortcuts only if their targets belong to it.
+  Preserve unrelated portable shortcuts during upgrade and uninstall.
+- Store new Windows history/attention state in %LOCALAPPDATA%\AgentSessionMonitor;
+  when a current file is absent, allow validated migration from its counterpart in
+  %LOCALAPPDATA%\AgentMonitor without deleting the original. Preserve both
+  directories on uninstall. Keep 1.0.0 release notes unchanged as historical records.
 - macOS: provide a suitable app bundle/DMG or ZIP and explain signing, notarization,
   and Gatekeeper status accurately.
 - Linux: choose an appropriate AppImage, archive, DEB, or RPM for the intended

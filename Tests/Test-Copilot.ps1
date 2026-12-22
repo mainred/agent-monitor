@@ -1,8 +1,8 @@
-param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentMonitor-copilot-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-copilot-' + [guid]::NewGuid())
 $scout = Join-Path $fixture 'scout'
 $copilot = Join-Path $fixture 'copilot'
 $desktopId = [guid]::NewGuid().ToString()

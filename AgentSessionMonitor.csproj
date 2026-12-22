@@ -6,17 +6,17 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <ApplicationIcon>Assets\agent-monitor.ico</ApplicationIcon>
-    <AssemblyName>AgentMonitor</AssemblyName>
-    <AssemblyTitle>Agent Monitor</AssemblyTitle>
-    <Product>Agent Monitor</Product>
+    <ApplicationIcon>Assets\agent-session-monitor.ico</ApplicationIcon>
+    <AssemblyName>AgentSessionMonitor</AssemblyName>
+    <AssemblyTitle>Agent Session Monitor</AssemblyTitle>
+    <Product>Agent Session Monitor</Product>
     <Description>Read-only Scout, VS Code and GitHub Copilot agent chat monitor.</Description>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
     <Compile Remove="Core\**;Tests\**" />
-    <ProjectReference Include="Core\ScoutChatMonitor.Core.csproj" />
-    <EmbeddedResource Include="Assets\agent-monitor.ico" LogicalName="AgentMonitor.AppIcon" />
+    <ProjectReference Include="Core\AgentSessionMonitor.Core.csproj" />
+    <EmbeddedResource Include="Assets\agent-session-monitor.ico" LogicalName="AgentSessionMonitor.AppIcon" />
   </ItemGroup>
 </Project>

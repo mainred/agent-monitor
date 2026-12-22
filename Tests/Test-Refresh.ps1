@@ -1,4 +1,4 @@
-param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -37,7 +37,7 @@ function Find-Control($window, $property, [string]$value) {
     return $control
 }
 
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('ScoutMonitor-refresh-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-refresh-' + [guid]::NewGuid())
 $process = $null
 $observer = $null
 try {

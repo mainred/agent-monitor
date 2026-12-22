@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
 
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 internal sealed record CopilotSnapshot(IReadOnlyList<ChatSnapshot> Sessions, bool HasLiveOwner, string? Warning);
 

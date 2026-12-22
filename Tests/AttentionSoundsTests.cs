@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
-using ScoutChatMonitor;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor;
+using AgentSessionMonitor.Core;
 
 internal static class AttentionSoundsTests
 {

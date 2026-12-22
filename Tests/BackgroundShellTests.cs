@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.Json;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
 internal static class BackgroundShellTests
 {

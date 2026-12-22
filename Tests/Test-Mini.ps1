@@ -1,4 +1,4 @@
-param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -14,7 +14,7 @@ public static class MiniWindowTest {
     [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr window, int x, int y, int width, int height, bool repaint);
 }
 '@
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentMonitor-mini-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-mini-' + [guid]::NewGuid())
 $session = Join-Path $fixture ([guid]::NewGuid().ToString())
 $utf8 = New-Object Text.UTF8Encoding($false)
 $process = $null
@@ -22,8 +22,8 @@ $output = Join-Path $fixture 'smoke'
 $sha = [Security.Cryptography.SHA256]::Create()
 try { $hash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($fixture.ToUpperInvariant() + "`0`0"))).Replace('-', '') }
 finally { $sha.Dispose() }
-$historyFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\history-$hash.dat"
-$attentionFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\attention-$hash.dat"
+$historyFile = Join-Path $env:LOCALAPPDATA "AgentSessionMonitor\history-$hash.dat"
+$attentionFile = Join-Path $env:LOCALAPPDATA "AgentSessionMonitor\attention-$hash.dat"
 
 function Wait-Until([scriptblock]$condition, [string]$message) {
     $deadline = [DateTime]::UtcNow.AddSeconds(20)
@@ -65,7 +65,7 @@ try {
     try {
         if (-not $smoke.WaitForExit(30000) -or $smoke.ExitCode -ne 0) { throw 'Mini smoke capture failed' }
     } finally { if (-not $smoke.HasExited) { Stop-Process -Id $smoke.Id }; $smoke.Dispose() }
-    $summary = Get-Content -LiteralPath (Join-Path $output 'agent-monitor.json') -Raw | ConvertFrom-Json
+    $summary = Get-Content -LiteralPath (Join-Path $output 'agent-session-monitor.json') -Raw | ConvertFrom-Json
     if (-not $summary.miniMode -or -not $summary.miniSize.topMost) { throw 'Mini mode was not enabled' }
     $logicalWidth = $summary.miniSize.clientWidth * 96 / $summary.miniSize.dpi
     $logicalHeight = $summary.miniSize.clientHeight * 96 / $summary.miniSize.dpi
@@ -139,7 +139,7 @@ finally {
     [IO.File]::Delete($historyFile)
     [IO.File]::Delete($attentionFile)
     foreach ($file in @('workspace.yaml', 'events.jsonl', "inuse.$PID.lock")) { [IO.File]::Delete((Join-Path $session $file)) }
-    foreach ($file in @('agent-monitor.json', 'agent-monitor.png')) { [IO.File]::Delete((Join-Path $output $file)) }
+    foreach ($file in @('agent-session-monitor.json', 'agent-session-monitor.png')) { [IO.File]::Delete((Join-Path $output $file)) }
     if ([IO.Directory]::Exists($output)) { [IO.Directory]::Delete($output) }
     if ([IO.Directory]::Exists($session)) { [IO.Directory]::Delete($session) }
     if ([IO.Directory]::Exists($fixture)) { [IO.Directory]::Delete($fixture) }

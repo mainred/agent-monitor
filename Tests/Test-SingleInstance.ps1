@@ -1,4 +1,4 @@
-param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -18,15 +18,15 @@ $lockName = 'Local\' + $identity + '.Instance'
 $existing = $null
 if ([Threading.Mutex]::TryOpenExisting($lockName, [ref]$existing)) {
     $existing.Dispose()
-    throw 'Quit the running Agent Monitor before this desktop integration test.'
+    throw 'Quit the running Agent Session Monitor before this desktop integration test.'
 }
 
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentMonitor-singleton-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-singleton-' + [guid]::NewGuid())
 $scout = Join-Path $fixture 'scout'
 $other = Join-Path $fixture 'other-source'
 $copilot = Join-Path $fixture 'copilot'
 $session = Join-Path $copilot ([guid]::NewGuid().ToString())
-$alias = Join-Path $fixture 'ScoutChatMonitor.exe'
+$alias = Join-Path $fixture 'AgentMonitor.exe'
 $output = Join-Path $fixture 'smoke'
 $processes = New-Object 'Collections.Generic.List[Diagnostics.Process]'
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -131,7 +131,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or $snapshot.sessions.Count -ne 1) { throw 'Diagnostic snapshot was blocked by the interactive instance' }
     $smoke = Start-Monitor $Executable ('{0} --smoke-test "{1}"' -f $sourceArguments, $output)
     if (-not $smoke.WaitForExit(35000) -or $smoke.ExitCode -ne 0) { throw 'Bounded diagnostic smoke test failed beside primary' }
-    if (-not (Test-Path -LiteralPath (Join-Path $output 'agent-monitor.json'))) { throw 'Smoke output missing' }
+    if (-not (Test-Path -LiteralPath (Join-Path $output 'agent-session-monitor.json'))) { throw 'Smoke output missing' }
     $primary.Refresh()
     if ($primary.HasExited) { throw 'Diagnostic command closed the interactive monitor' }
     Write-Output 'PASS snapshots and bounded diagnostics remain independent'
@@ -156,7 +156,7 @@ finally {
         $process.Dispose()
     }
     foreach ($file in @('workspace.yaml', 'events.jsonl', "inuse.$PID.lock")) { [IO.File]::Delete((Join-Path $session $file)) }
-    foreach ($file in @('agent-monitor.json', 'agent-monitor.png')) { [IO.File]::Delete((Join-Path $output $file)) }
+    foreach ($file in @('agent-session-monitor.json', 'agent-session-monitor.png')) { [IO.File]::Delete((Join-Path $output $file)) }
     [IO.File]::Delete($alias)
     foreach ($directory in @($session, $copilot, $scout, $other, $output, $fixture)) {
         if ([IO.Directory]::Exists($directory)) { [IO.Directory]::Delete($directory) }

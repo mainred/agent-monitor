@@ -3,12 +3,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
 var now = DateTimeOffset.FromUnixTimeMilliseconds(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 var passed = 0;
 var failed = 0;
-var scratch = Path.Combine(Path.GetTempPath(), "ScoutChatMonitor-tests-" + Guid.NewGuid().ToString("N"));
+var scratch = Path.Combine(Path.GetTempPath(), "AgentSessionMonitor-tests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(scratch);
 
 byte[] Event(string type, object? data = null, DateTimeOffset? at = null) =>

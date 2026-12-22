@@ -1,3 +1,3 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("ScoutChatMonitor.Tests")]
+[assembly: InternalsVisibleTo("AgentSessionMonitor.Tests")]

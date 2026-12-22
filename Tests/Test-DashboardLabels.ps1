@@ -1,4 +1,4 @@
-param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -12,13 +12,13 @@ public static class LabelWindowTest {
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
 }
 '@
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentMonitor-labels-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-labels-' + [guid]::NewGuid())
 $process = $null
 $sha = [Security.Cryptography.SHA256]::Create()
 try { $hash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($fixture.ToUpperInvariant() + "`0`0"))).Replace('-', '') }
 finally { $sha.Dispose() }
-$historyFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\history-$hash.dat"
-$attentionFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\attention-$hash.dat"
+$historyFile = Join-Path $env:LOCALAPPDATA "AgentSessionMonitor\history-$hash.dat"
+$attentionFile = Join-Path $env:LOCALAPPDATA "AgentSessionMonitor\attention-$hash.dat"
 
 function Find-Control($window, [string]$name) {
     return $window.FindFirst([Windows.Automation.TreeScope]::Descendants,

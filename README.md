@@ -1,4 +1,4 @@
-# Agent Monitor
+# Agent Session Monitor
 
 A native, read-only Windows desktop companion for Microsoft Scout, VS Code, and GitHub Copilot on Windows. Shows chat titles, activity evidence, waits, quiet sessions, and recently finished turns. Includes source/workspace search, active-only filtering, always-on-top, a tray icon, and a button to bring the selected chat's application forward. Refreshes every two seconds.
 
@@ -20,11 +20,11 @@ based on local saved evidence, not a universal real-time agent API; see
 
 ## Screenshots
 
-These are captures of the **v1.0.0 application**, populated entirely with **fictional
+These are captures of the **v1.1.0 application**, populated entirely with **fictional
 demo sessions**. They contain no real chats, credentials, or personal paths. Sound
 playback was disabled during capture. Click an image for its full-resolution view.
 
-[![Overview of Agent Monitor's mini window, dashboard, saved session history, and attention alerts](docs/screenshots/overview.png)](docs/screenshots/overview.png)
+[![Overview of Agent Session Monitor's mini window, dashboard, saved session history, and attention alerts](docs/screenshots/overview.png)](docs/screenshots/overview.png)
 
 <details>
 <summary><strong>1. Floating mini window — follow agents without leaving your work</strong></summary>
@@ -79,7 +79,7 @@ patterns.
 
 ## Build or adapt it for your platform
 
-Use the **[platform-aware build prompt](docs/platform-aware-build-prompt.md)** to
+Use the **[Agent Session Monitor platform-aware build prompt](docs/platform-aware-build-prompt.md)** to
 recreate this functionality with a coding assistant. It starts by detecting the
 build host and intended target, then covers source adapters, the mini/dashboard
 UI, persistent history, sounds, privacy, testing, and OS-appropriate packaging.
@@ -90,23 +90,62 @@ constraints; it does not make the existing executable cross-platform.
 
 ## Download and install
 
-Download from [GitHub Releases](https://github.com/mainred/agent-monitor/releases).
-The first release targets Windows 11 x64 and bundles .NET 10:
+Download from [GitHub Releases](https://github.com/mainred/agent-session-monitor/releases).
+Release **1.1.0** targets Windows 11 x64 and bundles .NET 10:
 
-- **Setup.exe:** per-user installer, no administrator privileges. Desktop shortcut
+- **AgentSessionMonitor-1.1.0-win-x64-Setup.exe:** per-user installer, no administrator privileges. Desktop shortcut
   and startup-at-sign-in are optional and off by default. Uninstall through Windows
   Installed apps; saved history and alert preferences are preserved.
-- **Portable ZIP:** extract to a user-writable folder and launch `AgentMonitor.exe`.
-  Includes privacy/security documentation and runtime notices.
-- **AgentMonitor.exe:** the same standalone executable for existing installations;
+- **AgentSessionMonitor-1.1.0-win-x64-portable.zip:** extract to a user-writable folder and launch `AgentSessionMonitor.exe`.
+  Includes privacy/security documentation, the five fictional-session screenshots,
+  the platform-aware build prompt, 1.1.0 release notes, and runtime notices. The
+  installer includes the same offline documentation with README-relative links intact.
+- **AgentSessionMonitor.exe:** the same standalone executable for portable use;
   accompanying runtime licenses are provided in **THIRD-PARTY-NOTICES.txt**.
 - **SHA256SUMS.txt:** SHA-256 checksums for the executable and packages.
 
-The initial release is **unsigned**. Do not disable Windows security protections to
+This release is **unsigned**. Do not disable Windows security protections to
 install it. Read [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md), especially
 the local Scout title-index access and saved session metadata, before running.
 
 Automatic polling keeps the Refresh button and detection status steady, updating the timestamp when a poll completes. Clicking Refresh shows progress until the current or newly requested poll finishes; polls never overlap.
+
+## Rebranding and upgrading from 1.0.0
+
+Version 1.1.0 renames the product to **Agent Session Monitor**, the executable to
+`AgentSessionMonitor.exe`, and the repository to
+[`mainred/agent-session-monitor`](https://github.com/mainred/agent-session-monitor).
+See the [1.1.0 release notes](packaging/Release-Notes-1.1.0.md). The 1.0.0 release
+notes remain an unchanged historical record.
+
+- **Installed copies:** quit the monitor and run the new installer. Its AppId
+  `{952DB570-FD58-4A77-A60D-ED68FC37E032}` is unchanged, so setup upgrades the same
+  per-user product rather than installing a second product. It remembers the
+  previous installation directory and shortcut/startup choices. New installations
+  default to `%LOCALAPPDATA%\Programs\Agent Session Monitor`; an upgraded folder
+  can retain its legacy name. To relocate an installed copy, uninstall it before
+  installing at the new location; saved state is preserved. Setup removes the old `AgentMonitor.exe` only from
+  the registered installation being upgraded and replaces legacy-named shortcuts
+  only when their targets belong to that installation. Unrelated portable
+  shortcuts are preserved, including on uninstall. A same-named unrelated
+  shortcut is not overwritten; create a differently named shortcut if needed.
+- **Portable copies:** extract the new package into its own folder, quit the old
+  monitor, and update your own shortcuts to `AgentSessionMonitor.exe`. Setup does
+  not search for or rewrite unrelated portable copies, shortcuts, or pinned items.
+- **Saved state:** the current location is `%LOCALAPPDATA%\AgentSessionMonitor`.
+  When the corresponding current state file is absent, the first normal load can
+  fall back to `%LOCALAPPDATA%\AgentMonitor`. Successfully read and validated
+  history and attention state are saved atomically to the new location without
+  deleting the legacy files. Custom-source hashed filenames remain isolated.
+  Unreadable state is preserved and reported rather than silently overwritten.
+  Uninstall preserves **both** data directories. To clear saved metadata fully,
+  quit all copies and remove the applicable files in both directories; leaving
+  legacy files can allow fallback again when no current file exists.
+- **Intentional compatibility identifiers:** the taskbar AppUserModelID remains
+  `AgentMonitor.Desktop`, and the named singleton identity remains unchanged.
+  These are internal compatibility identifiers, not the current product name.
+  They keep cached taskbar targets and per-user single-instance activation
+  compatible. An old pin may still require unpinning and repinning the new app.
 
 ## Session run history
 
@@ -114,7 +153,7 @@ Click **Session history** on the dashboard, mini window, or tray menu. The windo
 
 The latest **200 runs** persist across restarts. Repeated turns in the same chat have separate records even when their titles match. Only explicit success, failure, or cancellation metadata supplies a final outcome. A missing source, stopped process, resume, or uncertain record never implies a completed run; unknown start/end timestamps remain **Not observed**. Restored active runs remain unconfirmed until a new poll. Incomplete runs that disappear are marked **Stale**, sorted last, and hidden one hour after the first missing observation (on the next refresh). Repeated failed polls do not extend this deadline; fresh evidence clears staleness. Confirmed outcomes remain until displaced by the 200-record limit.
 
-Counts describe live chats. History saves metadata (including titles, session IDs, local paths, status and timestamps), not conversation bodies. It uses Windows current-user DPAPI protection under `%LOCALAPPDATA%\AgentMonitor\history.dat`; custom source configurations have separate `history-<hash>.dat` files. To clear saved runs, quit the monitor and delete the corresponding file. Source apps may still supply their latest saved turn on the next launch. An unreadable file is preserved and the app displays a warning. Snapshot and smoke-test commands do not use history storage.
+Counts describe live chats. History saves metadata (including titles, session IDs, local paths, status and timestamps), not conversation bodies. It uses Windows current-user DPAPI protection under `%LOCALAPPDATA%\AgentSessionMonitor\history.dat`; custom source configurations have separate `history-<hash>.dat` files. To clear saved runs, quit the monitor and delete the corresponding current and legacy files as described in [migration](#rebranding-and-upgrading-from-100). Source apps may still supply their latest saved turn on the next launch. An unreadable file is preserved and the app displays a warning. Snapshot and smoke-test commands do not use history storage.
 
 ## Attention sounds and unread alerts
 
@@ -131,7 +170,7 @@ The mini window and dashboard show **Attention (N)** and the latest unread sessi
 
 Repeated polls, metadata-only changes, and recovery from missing/unknown records do not repeat the same cue. Startup/restored snapshots establish a silent baseline rather than replay historical completions. A genuinely new turn observed after monitoring begins can alert again. Missing data, ordinary idle/resume states, quiet sessions, cancellations, and source errors do not imply successful completion or play a success sound. Activity is only as current as each app's saved metadata; VS Code's saved records can lag its live UI.
 
-**Sound alerts** in the attention window or tray menu mutes playback without discarding new alerts. Nearby events of the same category share a chime; the list still records each session individually. The latest 100 alert records, explicit read/unread state, deduplication metadata, and sound preference are saved with Windows current-user DPAPI protection in `%LOCALAPPDATA%\AgentMonitor\attention.dat` (separate hashed files for custom sources). An unreadable file is preserved and reported, not overwritten. No conversation bodies are stored, and sounds are generated locally without network access.
+**Sound alerts** in the attention window or tray menu mutes playback without discarding new alerts. Nearby events of the same category share a chime; the list still records each session individually. The latest 100 alert records, explicit read/unread state, deduplication metadata, and sound preference are saved with Windows current-user DPAPI protection in `%LOCALAPPDATA%\AgentSessionMonitor\attention.dat` (separate hashed files for custom sources). Legacy state migrates as described above. An unreadable file is preserved and reported, not overwritten. No conversation bodies are stored, and sounds are generated locally without network access.
 
 Attention transition tracking is bounded to 512 session identities. If all slots are occupied by current sessions, a visible warning explains that additional sessions cannot alert until capacity becomes available; existing monitoring and history remain available.
 
@@ -139,7 +178,7 @@ Use `--silent` to disable playback for a diagnostic launch without changing the 
 
 ## Floating mini window
 
-Choose **Mini window** on the dashboard, or launch `AgentMonitor.exe --mini`, for a small draggable, resizable, always-on-top companion. It uses the same polling loop as the full dashboard: active agents, waits, quiet sessions, and errors are shown by source and title. Rows update without stealing focus or switching applications automatically.
+Choose **Mini window** on the dashboard, or launch `AgentSessionMonitor.exe --mini`, for a small draggable, resizable, always-on-top companion. It uses the same polling loop as the full dashboard: active agents, waits, quiet sessions, and errors are shown by source and title. Rows update without stealing focus or switching applications automatically.
 
 Explicit successful completions remain in the mini list for up to one hour (latest 20), even when the dashboard's **Active only** filter would hide them. Startup seeds only confirmed completions from the last 15 minutes. A disappeared session, cancelled turn, ordinary idle/resume record, or missing data is not labeled **Completed**. **Stale rows retain their last-known metadata at the bottom**, after all fresh active, attention, and completed rows, with a neutral color and a visible **stale** label. They disappear at one hour after the **first missing observation**, including during repeated source failures; polling never extends that deadline. A previously tracked unknown row is also visible while stale. Fresh unknown rows remain hidden. Recovery clears staleness without inventing completion; a later disappearance starts a new one-hour window. Stale rows are counted separately, not as currently active or completed. Source failures still show warnings. Quiet sessions with a live source are not treated as missing/stale. **Dismiss completed** clears a completion until the agent finishes another turn.
 
@@ -147,7 +186,7 @@ Both views use status-colored rows, including when selected: **blue** for runnin
 
 Select a row and use its action, press Enter, or double-click. **Switch to chat** selects an exact, uniquely named Scout chat through its accessibility sidebar and verifies Scout's active-session ID. It clears an existing search filter first because Scout's full-content search is ranked and limited, handles pinned/automation/timestamp labels and collapsed chat lists, and retries transient changes to UI Automation rows. Changed mappings, duplicate or ambiguous titles, and unavailable controls produce an explicit error instead of opening an arbitrary chat. GitHub Copilot and VS Code currently offer **Open Copilot / Open VS Code** to bring the app forward; you then select the displayed title in that app's history. They do not claim to provide exact session switching without a verified external session link. CLI rows open their session folder.
 
-**Dashboard** returns to the full monitor. **Hide** or the mini window's close button hides it to the existing tray icon without stopping monitoring. The tray offers **Floating mini window**, **Full dashboard** and **Session history**; **Quit** exits the app. For mini mode at Windows sign-in, add `--mini` to the existing Agent Monitor Startup shortcut. The mini window's recent-completion list is separate from the saved run history.
+**Dashboard** returns to the full monitor. **Hide** or the mini window's close button hides it to the existing tray icon without stopping monitoring. The tray offers **Floating mini window**, **Full dashboard** and **Session history**; **Quit** exits the app. For mini mode at Windows sign-in, opt into the installer's Agent Session Monitor Startup shortcut, which supplies `--mini`, or create one yourself. The mini window's recent-completion list is separate from the saved run history.
 
 The **Source** column distinguishes Scout, VS Code, VS Code Insiders, GitHub Copilot (desktop), and Copilot CLI. Type `GitHub Copilot` or `VS Code` in search to filter by source, or search by workspace. Clear **Active only** to include completed sessions. Mapped Scout rows offer **Switch chat**; **Open Scout / Open Code / Open Copilot** actions only activate the app. CLI rows offer **Show files** to open their local session folder without starting or resuming a terminal conversation.
 
@@ -155,9 +194,9 @@ The **Chat title** column uses actual saved titles, including renamed chats. Sco
 
 ## Run
 
-Open **Agent Monitor** from the Start menu or run `publish\AgentMonitor.exe`. The self-contained Windows x64 release does not require a separate .NET installation. Minimize to keep monitoring in the system tray; close the window or choose Quit from the tray menu to exit.
+Open **Agent Session Monitor** from the Start menu or run `publish\AgentSessionMonitor.exe`. The self-contained Windows x64 release does not require a separate .NET installation. Minimize to keep monitoring in the system tray; close the window or choose Quit from the tray menu to exit.
 
-Only **one interactive monitor per Windows user and desktop session** can run. A second launch restores the existing mini window or dashboard, including when hidden in the tray, then exits. It preserves the current view, monitored sources, and completion history; extra launch options do not reconfigure the running monitor. The singleton identity is shared by the compatibility executable and copies of the app, not tied to their filenames or folders. Concurrent launches cannot start duplicate monitors. If the existing UI is unresponsive or running with different permissions, the new launch reports the problem instead of bypassing the limit. Windows releases the singleton after a crash, allowing the next launch to recover.
+Only **one interactive monitor per Windows user and desktop session** can run. A second launch restores the existing mini window or dashboard, including when hidden in the tray, then exits. It preserves the current view, monitored sources, and completion history; extra launch options do not reconfigure the running monitor. The singleton identity is shared by legacy executables and copies of the app, not tied to their filenames or folders. Concurrent launches cannot start duplicate monitors. If the existing UI is unresponsive or running with different permissions, the new launch reports the problem instead of bypassing the limit. Windows releases the singleton after a crash, allowing the next launch to recover.
 
 Non-interactive `--help` / `--snapshot-json` commands and bounded `--smoke-test` diagnostics are independent of the interactive instance. Quit the interactive monitor before running desktop integration scripts, which intentionally launch and control a fixture monitor.
 
@@ -166,7 +205,7 @@ The executable, taskbar, window, and tray share a navy-and-teal chat/activity ic
 For a non-default Scout data location:
 
 ```powershell
-.\publish\AgentMonitor.exe --root "C:\path\to\copilot\session-state"
+.\publish\AgentSessionMonitor.exe --root "C:\path\to\copilot\session-state"
 ```
 
 An explicit `--root` isolates that Scout source and disables other source discovery unless `--vscode-root` and/or `--copilot-root` are also supplied. Non-default Scout roots use runtime labels, not the current user's unrelated Scout title index. An explicitly supplied path equal to the default Scout source still uses Scout titles.
@@ -174,13 +213,13 @@ An explicit `--root` isolates that Scout source and disables other source discov
 VS Code and VS Code Insiders standard Windows data locations are included automatically. For a portable/custom VS Code user-data directory (the directory containing `User`), use:
 
 ```powershell
-.\publish\AgentMonitor.exe --vscode-root "C:\path\to\vscode-user-data"
+.\publish\AgentSessionMonitor.exe --vscode-root "C:\path\to\vscode-user-data"
 ```
 
 GitHub Copilot desktop and CLI sessions are included automatically from `%USERPROFILE%\.copilot\session-state`. For a custom session directory, use:
 
 ```powershell
-.\publish\AgentMonitor.exe --copilot-root "C:\path\to\copilot\session-state"
+.\publish\AgentSessionMonitor.exe --copilot-root "C:\path\to\copilot\session-state"
 ```
 
 ## Status meaning
@@ -239,37 +278,72 @@ To produce clean distributable packages, install .NET 10 SDK and Inno Setup 7 fr
 their official sources, then run:
 
 ```powershell
-.\packaging\Build-Release.ps1 -Version 1.0.0 -InnoCompiler "C:\path\to\ISCC.exe"
+.\packaging\Build-Release.ps1 -Version 1.1.0 -InnoCompiler "C:\path\to\ISCC.exe"
 ```
 
-The script runs synthetic tests and produces only an allowlisted portable payload
-and per-user installer under `artifacts\1.0.0`. It strips debug symbols and maps
+The script runs synthetic tests, stages the publish output and portable payload
+under `artifacts\build-1.1.0\publish` and `artifacts\build-1.1.0\portable`, and writes
+the allowlisted release assets to `artifacts\1.1.0`. These version-scoped build
+and release directories must not already exist. Existing `artifacts\publish`,
+`artifacts\portable`, and other versions' artifacts are neither reused nor deleted.
+The installer source is `packaging\AgentSessionMonitor.iss`.
+The build strips debug symbols and maps
 compiler source paths to a generic path; generated files, local state, credentials,
 and build caches must never be committed. No application license has been selected
 yet; third-party component notices remain included with the packages.
 
-On a test account without an installed Agent Monitor product, run
-`.\packaging\Test-Installer.ps1` to exercise per-user installation, the installed
-executable, and uninstall/data preservation. This is not a security sandbox.
+On a test account or VM without this product ID already installed, run:
+
+```powershell
+.\packaging\Test-Installer.ps1 -Version 1.1.0
+.\packaging\Test-Installer.ps1 -Version 1.1.0 -PreviousInstaller ".\artifacts\1.0.0\AgentMonitor-1.0.0-win-x64-Setup.exe"
+```
+
+The optional previous installer must be the genuine historical v1.0.0 setup.
+The helper first checks clean installation/uninstall, then exercises upgrades
+with owned shortcuts and unrelated portable shortcuts. It verifies the retained
+installation directory and opted-in tasks, the portable file allowlist and matching
+installed EXE/documentation/notice hashes, removal of obsolete
+managed names, no silent autostart, and preservation of non-package settings and
+named data markers in both data directories. Runtime migration validation belongs
+to the synthetic application tests; this helper does not read or replace real
+history/attention files. Existing user shortcuts are backed up and restored.
+The helper uses disposable directories under `artifacts\installer-validation-*`,
+not the user's normal installation, and runs diagnostics only against an empty
+explicit source with sounds disabled. Failures retain logs/backups for inspection;
+a timed-out installer must exit before manual restoration. Uninstall verification
+waits for the worker's shortcut-preservation completion marker and closed log,
+not merely launcher exit or removal of the uninstaller executable. Assertions
+identify the phase, and each scenario retains its uninstall log on failure.
+This is not a security
+sandbox and does perform real per-user installation and uninstallation.
 
 Requires the .NET 10 SDK on Windows. No third-party packages.
 
 ```powershell
-dotnet run --project .\Tests\ScoutChatMonitor.Tests.csproj
-dotnet run --project .\Tests\ScoutChatMonitor.Tests.csproj -- --live
-dotnet run --project .\Tests\ScoutChatMonitor.Tests.csproj -- --live-vscode
-dotnet run --project .\Tests\ScoutChatMonitor.Tests.csproj -- --live-copilot
-dotnet build .\ScoutChatMonitor.csproj -c Release
-dotnet publish .\ScoutChatMonitor.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\publish
+dotnet run --project .\Tests\AgentSessionMonitor.Tests.csproj
+dotnet run --project .\Tests\AgentSessionMonitor.Tests.csproj -- --live
+dotnet run --project .\Tests\AgentSessionMonitor.Tests.csproj -- --live-vscode
+dotnet run --project .\Tests\AgentSessionMonitor.Tests.csproj -- --live-copilot
+dotnet build .\AgentSessionMonitor.csproj -c Release
+dotnet publish .\AgentSessionMonitor.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\publish
 ```
 
-The optional `--live` check reads metadata from the current Scout instance, including title mapping; the default test suite uses synthetic local fixtures, including authenticated encrypted-index fixtures, duplicate names, title changes, and error recovery. Use `--smoke-test <output-directory>` to render its window and save `agent-monitor.png` plus `agent-monitor.json` before exiting; combine it with `--mini` to capture the floating view. These opt-in outputs include displayed titles and title-source metadata. Title-index failures make `--snapshot-json` and `--smoke-test` exit with an error.
+The optional `--live` check reads metadata from the current Scout instance, including title mapping; the default test suite uses synthetic local fixtures, including authenticated encrypted-index fixtures, duplicate names, title changes, and error recovery. Use `--smoke-test <output-directory>` to render its window and save `agent-session-monitor.png` plus `agent-session-monitor.json` before exiting; combine it with `--mini` to capture the floating view. These opt-in outputs include displayed titles and title-source metadata. Title-index failures make `--snapshot-json` and `--smoke-test` exit with an error.
 
-The multi-resolution icon is checked in under `Assets` and embedded at build time. After changing its artwork, regenerate it with `powershell.exe -NoProfile -File .\Assets\Generate-Icon.ps1`, then republish and restart the monitor. Shortcuts should use the published executable's icon. The Windows taskbar identity is `AgentMonitor.Desktop`; pinned shortcuts should use this same AppUserModelID.
+The shared artwork is checked in as `Assets\agent-session-monitor.ico` and
+`Assets\agent-session-monitor.png` and embedded at build time. After changing its
+artwork, regenerate it with `powershell.exe -NoProfile -File .\Assets\Generate-Icon.ps1`,
+then republish and restart the monitor. Shortcuts should use the published
+executable's icon. The Windows taskbar identity intentionally remains
+`AgentMonitor.Desktop`; pinned shortcuts should use this same AppUserModelID.
 
-The development directory, project filename, and internal namespaces retain `ScoutChatMonitor` for source compatibility; the Windows app, executable, product metadata, and shortcuts are branded **Agent Monitor**.
-
-An identical `ScoutChatMonitor.exe` compatibility copy may remain for Windows-cached taskbar launch targets. New shortcuts use `AgentMonitor.exe`. If Windows still displays the old pinned name, unpin that entry and pin the running **Agent Monitor** window.
+The source namespace is `AgentSessionMonitor`. The projects are
+`AgentSessionMonitor.csproj`, `Core\AgentSessionMonitor.Core.csproj`, and
+`Tests\AgentSessionMonitor.Tests.csproj`. Release payloads contain only the new
+executable name, not old-name compatibility copies. If Windows still displays an
+old pinned name, unpin that entry and pin the running **Agent Session Monitor**
+window.
 
 Run `powershell.exe -NoProfile -File .\Tests\Test-Icon.ps1` after publishing to compare the executable and live window's large/small icons against the shared artwork.
 
@@ -281,7 +355,7 @@ Run `powershell.exe -NoProfile -File .\Tests\Test-Mini.ps1` to check the compact
 
 Run `powershell.exe -NoProfile -File .\Tests\Test-DashboardLabels.ps1` to check that dashboard/history buttons remain fully visible inside their layout containers after repeated mini-window switches and at the minimum window size.
 
-Run `powershell.exe -NoProfile -File .\Tests\Test-RunHistory.ps1` to check the **Session history** button, navigation back, distinct turns and timestamps, stale-last ordering, and encrypted history restored after restart.
+Run `powershell.exe -NoProfile -File .\Tests\Test-RunHistory.ps1` to check the **Session history** button, navigation back, distinct turns and timestamps, stale-last ordering, encrypted history restored after restart, and validated legacy-state migration without deleting the original.
 
 Run `powershell.exe -NoProfile -File .\Tests\Test-Attention.ps1` to check alert reasons and session attribution, unread banners, mute/acknowledgment behavior, and protected state restored without replay. This fixture uses `--silent`; waveform tests separately validate the four distinct PCM chimes without playing them.
 
@@ -290,5 +364,5 @@ Run `powershell.exe -NoProfile -File .\Tests\Test-SingleInstance.ps1` with no in
 After publishing, the Windows desktop integration check uses synthetic fixtures for all nine states and exercises filtering, search, always-on-top, minimum sizing, automatic status changes, and clean shutdown. Keep Scout running during this check so live-owner status is meaningful.
 
 ```powershell
-powershell.exe -NoProfile -File .\Tests\Test-Desktop.ps1 -OutputDirectory "$env:TEMP\ScoutMonitor-UI-check"
+powershell.exe -NoProfile -File .\Tests\Test-Desktop.ps1 -OutputDirectory ".\artifacts\AgentSessionMonitor-UI-check"
 ```

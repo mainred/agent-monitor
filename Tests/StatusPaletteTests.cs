@@ -1,6 +1,6 @@
 using System.Drawing;
-using ScoutChatMonitor;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor;
+using AgentSessionMonitor.Core;
 
 internal static class StatusPaletteTests
 {

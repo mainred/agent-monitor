@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 public static class ScoutChatNavigation
 {

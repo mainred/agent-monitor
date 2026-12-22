@@ -1,4 +1,4 @@
-param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -9,15 +9,15 @@ public static class AttentionWindowTest {
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
 }
 '@
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentMonitor-attention-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-attention-' + [guid]::NewGuid())
 $scout = Join-Path $fixture 'scout'
 $copilot = Join-Path $fixture 'copilot'
 $scope = $scout.ToUpperInvariant() + "`0`0" + $copilot.ToUpperInvariant()
 $sha = [Security.Cryptography.SHA256]::Create()
 try { $hash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($scope))).Replace('-', '') }
 finally { $sha.Dispose() }
-$historyFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\history-$hash.dat"
-$attentionFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\attention-$hash.dat"
+$historyFile = Join-Path $env:LOCALAPPDATA "AgentSessionMonitor\history-$hash.dat"
+$attentionFile = Join-Path $env:LOCALAPPDATA "AgentSessionMonitor\attention-$hash.dat"
 $directories = @{}
 $utf8 = New-Object Text.UTF8Encoding($false)
 $process = $null

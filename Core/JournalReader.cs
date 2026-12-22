@@ -1,4 +1,4 @@
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 internal sealed class JournalReader : IDisposable
 {

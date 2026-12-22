@@ -1,5 +1,5 @@
 using System.Text.Json;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
 public static class AttentionTrackerTests
 {

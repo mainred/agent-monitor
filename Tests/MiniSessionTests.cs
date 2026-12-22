@@ -1,4 +1,4 @@
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
 public static class MiniSessionTests
 {

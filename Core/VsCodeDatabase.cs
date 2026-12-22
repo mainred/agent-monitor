@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 internal static class VsCodeDatabase
 {

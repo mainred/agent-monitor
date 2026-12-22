@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
-namespace ScoutChatMonitor;
+namespace AgentSessionMonitor;
 
 public sealed class MonitorForm : Form
 {
@@ -605,7 +605,7 @@ public sealed class MonitorForm : Form
         if (_showingHistory == history)
             return;
         _showingHistory = history;
-        Text = AccessibleName = history ? "Agent Monitor — Session history" : Program.AppName;
+        Text = AccessibleName = history ? "Agent Session Monitor — Session history" : Program.AppName;
         _title.Text = history ? "Session history" : Program.AppName;
         _subtitle.Text = history ? "Run times and outcomes across restarts. Counts below show current chats." : DashboardSubtitle;
         _historyButton.Visible = !history;
@@ -813,7 +813,7 @@ public sealed class MonitorForm : Form
         : record.Outcome.ToString();
 
     private static string RunDetails(SessionRunRecord record) =>
-        $"Run #{record.Key} · {RunOutcomeText(record)} · {(record.FromSavedMetadata ? "Last saved turn" : "Observed by Agent Monitor")}\r\n" +
+        $"Run #{record.Key} · {RunOutcomeText(record)} · {(record.FromSavedMetadata ? "Last saved turn" : "Observed by Agent Session Monitor")}\r\n" +
         $"Started: {record.StartedAt?.ToLocalTime().ToString("F") ?? "not observed"} · " +
         $"Ended: {record.EndedAt?.ToLocalTime().ToString("F") ?? "not observed — no explicit outcome"}\r\n" +
         $"First observed: {record.FirstObservedAt.ToLocalTime():F} · Last seen: {record.LastSeenAt.ToLocalTime():F}" +
@@ -1115,7 +1115,7 @@ public sealed class MonitorForm : Form
                 capture.Refresh();
                 using var bitmap = new Bitmap(capture.Width, capture.Height);
                 capture.DrawToBitmap(bitmap, new Rectangle(Point.Empty, capture.Size));
-                bitmap.Save(Path.Combine(_smokeOutputDirectory, "agent-monitor.png"), ImageFormat.Png);
+                bitmap.Save(Path.Combine(_smokeOutputDirectory, "agent-session-monitor.png"), ImageFormat.Png);
             }
             var stateCounts = Enum.GetValues<ChatStatus>().ToDictionary(status => status.ToString(),
                 status => _snapshot?.Sessions.Count(chat => chat.Status == status) ?? 0);
@@ -1175,7 +1175,7 @@ public sealed class MonitorForm : Form
                     }).ToArray(),
                 size = new { width = Width, height = Height, clientWidth = ClientSize.Width, clientHeight = ClientSize.Height, dpi = DeviceDpi }
             };
-            File.WriteAllText(Path.Combine(_smokeOutputDirectory, "agent-monitor.json"),
+            File.WriteAllText(Path.Combine(_smokeOutputDirectory, "agent-session-monitor.json"),
                 JsonSerializer.Serialize(summary, Program.JsonOptions));
             if (error is not null)
                 Console.Error.WriteLine(error);
@@ -1258,7 +1258,7 @@ public sealed class MonitorForm : Form
 
     private static Icon CreateAppIcon()
     {
-        using var stream = typeof(MonitorForm).Assembly.GetManifestResourceStream("AgentMonitor.AppIcon")
+        using var stream = typeof(MonitorForm).Assembly.GetManifestResourceStream("AgentSessionMonitor.AppIcon")
             ?? throw new InvalidOperationException($"The {Program.AppName} icon resource is missing.");
         using var icon = new Icon(stream);
         return (Icon)icon.Clone();

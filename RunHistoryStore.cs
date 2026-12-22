@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using ScoutChatMonitor.Core;
+using AgentSessionMonitor.Core;
 
-namespace ScoutChatMonitor;
+namespace AgentSessionMonitor;
 
 internal sealed class RunHistoryStore
 {
@@ -40,10 +40,10 @@ internal sealed class RunHistoryStore
             return;
         var state = history.Capture();
         // A poll advances LastSeenAt even when nothing else changed. Flush it on exit.
-        if (_saved is null && state.NextKey == 0 ||
+        if (!_file.NeedsMigration && (_saved is null && state.NextKey == 0 ||
             _saved is not null && state.NextKey == _saved.NextKey && state.EvictedThrough == _saved.EvictedThrough &&
             state.Runs.Length == _saved.Runs.Length && state.Runs.Zip(_saved.Runs).All(pair =>
-                pair.First == pair.Second || !closing && pair.First == (pair.Second with { LastSeenAt = pair.First.LastSeenAt })))
+                pair.First == pair.Second || !closing && pair.First == (pair.Second with { LastSeenAt = pair.First.LastSeenAt }))))
         {
             Warning = null;
             return;

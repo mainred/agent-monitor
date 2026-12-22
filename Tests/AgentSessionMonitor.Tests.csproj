@@ -8,6 +8,6 @@
   <ItemGroup>
     <Compile Include="..\StatusPalette.cs" Link="StatusPalette.cs" />
     <Compile Include="..\AttentionSounds.cs" Link="AttentionSounds.cs" />
-    <ProjectReference Include="..\Core\ScoutChatMonitor.Core.csproj" />
+    <ProjectReference Include="..\Core\AgentSessionMonitor.Core.csproj" />
   </ItemGroup>
 </Project>

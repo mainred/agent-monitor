@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 
-namespace ScoutChatMonitor;
+namespace AgentSessionMonitor;
 
 internal sealed class SingleInstance : NativeWindow, IDisposable
 {
@@ -27,7 +27,7 @@ internal sealed class SingleInstance : NativeWindow, IDisposable
         if (activationMessage == 0)
         {
             mutex.Dispose();
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not register Agent Monitor activation.");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not register Agent Session Monitor activation.");
         }
     }
 
@@ -58,19 +58,19 @@ internal sealed class SingleInstance : NativeWindow, IDisposable
                 if (delivered != IntPtr.Zero && result == new IntPtr(1))
                     return false;
                 if (delivered == IntPtr.Zero && Marshal.GetLastWin32Error() == 5)
-                    throw new Win32Exception(5, "Agent Monitor is already running with different permissions. Open that instance instead.");
+                    throw new Win32Exception(5, "Agent Session Monitor is already running with different permissions. Open that instance instead.");
             }
             // The first instance may still be starting, or shutting down. Never bypass its mutex.
             Thread.Sleep(100);
         } while (deadline.Elapsed < TimeSpan.FromSeconds(15));
 
-        throw new TimeoutException("Agent Monitor is already running but did not respond. No second monitor was started.");
+        throw new TimeoutException("Agent Session Monitor is already running but did not respond. No second monitor was started.");
     }
 
     internal void Listen(Func<bool> activation)
     {
         if (!ownsMutex || disposed || Handle != IntPtr.Zero)
-            throw new InvalidOperationException("Only the primary Agent Monitor can listen for activation.");
+            throw new InvalidOperationException("Only the primary Agent Session Monitor can listen for activation.");
         activate = activation;
         CreateHandle(new CreateParams { Caption = windowName, Parent = new IntPtr(-3) });
     }

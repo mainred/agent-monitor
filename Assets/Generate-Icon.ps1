@@ -8,7 +8,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 
-public static class ScoutMonitorIconBuilder
+public static class AgentSessionMonitorIconBuilder
 {
     private static GraphicsPath RoundedRectangle(float x, float y, float width, float height, float radius)
     {
@@ -68,10 +68,10 @@ public static class ScoutMonitorIconBuilder
                 bitmap.Save(stream, ImageFormat.Png);
                 images.Add(stream.ToArray());
                 if (size == 256)
-                    bitmap.Save(Path.Combine(directory, "agent-monitor.png"), ImageFormat.Png);
+                    bitmap.Save(Path.Combine(directory, "agent-session-monitor.png"), ImageFormat.Png);
             }
         }
-        using (var writer = new BinaryWriter(File.Create(Path.Combine(directory, "agent-monitor.ico"))))
+        using (var writer = new BinaryWriter(File.Create(Path.Combine(directory, "agent-session-monitor.ico"))))
         {
             writer.Write((ushort)0);
             writer.Write((ushort)1);
@@ -94,5 +94,5 @@ public static class ScoutMonitorIconBuilder
     }
 }
 '@
-[ScoutMonitorIconBuilder]::Generate($PSScriptRoot)
-Write-Output 'Generated agent-monitor.ico (16-256 px) and its PNG preview.'
+[AgentSessionMonitorIconBuilder]::Generate($PSScriptRoot)
+Write-Output 'Generated agent-session-monitor.ico (16-256 px) and its PNG preview.'

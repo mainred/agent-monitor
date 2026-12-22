@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace ScoutChatMonitor.Core;
+namespace AgentSessionMonitor.Core;
 
 internal sealed record VsCodeRoot(string Path, string Name, string ProcessName, bool Required = false);
 internal sealed record VsCodeSnapshot(IReadOnlyList<ChatSnapshot> Sessions, bool IsRunning, string? Warning);

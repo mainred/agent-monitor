@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if (-not $Executable) {
-    $Executable = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+    $Executable = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type @'
@@ -19,7 +19,7 @@ public static class MonitorWindowTest {
 }
 '@
 
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('ScoutMonitor-desktop-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-desktop-' + [guid]::NewGuid())
 $utf8 = New-Object Text.UTF8Encoding($false)
 $created = New-Object 'Collections.Generic.List[string]'
 $folders = New-Object 'Collections.Generic.List[string]'
@@ -84,7 +84,7 @@ try {
     $process = Start-Process -FilePath $Executable -ArgumentList $arguments -PassThru
     if (-not $process.WaitForExit(35000)) { throw 'Fixture smoke test timed out' }
     Assert-Equal 0 $process.ExitCode 'Smoke exit code'
-    $summary = Get-Content -LiteralPath (Join-Path $OutputDirectory 'agent-monitor.json') -Raw | ConvertFrom-Json
+    $summary = Get-Content -LiteralPath (Join-Path $OutputDirectory 'agent-session-monitor.json') -Raw | ConvertFrom-Json
     Assert-Equal 9 $summary.totalRowCount 'All states discovered'
     Assert-Equal 7 $summary.visibleRowCount 'Active and attention rows visible'
     foreach ($state in $states) { Assert-Equal 1 $summary.stateCounts.$state "State count $state" }

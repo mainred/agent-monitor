@@ -1,4 +1,4 @@
-param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentMonitor.exe'))
+param([string]$Executable = (Join-Path $PSScriptRoot '..\publish\AgentSessionMonitor.exe'))
 
 $ErrorActionPreference = 'Stop'
 $account = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -7,7 +7,7 @@ finally { $account.Dispose() }
 $existing = $null
 if ([Threading.Mutex]::TryOpenExisting($lockName, [ref]$existing)) {
     $existing.Dispose()
-    throw 'Quit Agent Monitor before running this interactive fixture test.'
+    throw 'Quit Agent Session Monitor before running this interactive fixture test.'
 }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type @'
@@ -17,15 +17,18 @@ public static class HistoryWindowTest {
     [DllImport("user32.dll", SetLastError = true)] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 }
 '@
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentMonitor-history-' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('AgentSessionMonitor-history-' + [guid]::NewGuid())
 $scout = Join-Path $fixture 'scout'
 $copilot = Join-Path $fixture 'copilot'
 $scope = $scout.ToUpperInvariant() + "`0`0" + $copilot.ToUpperInvariant()
 $sha = [Security.Cryptography.SHA256]::Create()
 try { $hash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($scope))).Replace('-', '') }
 finally { $sha.Dispose() }
-$historyFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\history-$hash.dat"
-$attentionFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\attention-$hash.dat"
+$historyFile = Join-Path $env:LOCALAPPDATA "AgentSessionMonitor\history-$hash.dat"
+$attentionFile = Join-Path $env:LOCALAPPDATA "AgentSessionMonitor\attention-$hash.dat"
+$legacyHistoryFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\history-$hash.dat"
+$legacyAttentionFile = Join-Path $env:LOCALAPPDATA "AgentMonitor\attention-$hash.dat"
+$createdLegacy = $false
 $session = Join-Path $copilot ([guid]::NewGuid().ToString())
 $stale = Join-Path $copilot ([guid]::NewGuid().ToString())
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -138,6 +141,17 @@ try {
     if ([Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($historyFile)).Contains('History fixture')) {
         throw 'Session title stored as plaintext'
     }
+    if ((Test-Path -LiteralPath $legacyHistoryFile) -or (Test-Path -LiteralPath $legacyAttentionFile)) {
+        throw 'Migration test must not replace existing legacy data.'
+    }
+    [IO.Directory]::CreateDirectory((Split-Path -Parent $legacyHistoryFile)) | Out-Null
+    Copy-Item -LiteralPath $historyFile -Destination $legacyHistoryFile
+    Copy-Item -LiteralPath $attentionFile -Destination $legacyAttentionFile
+    $createdLegacy = $true
+    $legacyHistoryHash = (Get-FileHash -LiteralPath $legacyHistoryFile).Hash
+    $legacyAttentionHash = (Get-FileHash -LiteralPath $legacyAttentionFile).Hash
+    [IO.File]::Delete($historyFile)
+    [IO.File]::Delete($attentionFile)
     [IO.File]::Delete($events)
     $process = Start-Process -FilePath $Executable -ArgumentList ('--silent --mini --root "{0}" --copilot-root "{1}"' -f $scout, $copilot) -PassThru
     Wait-Until { $script:mini = Find-View 'Mini agent sessions'; $null -ne $script:mini } 'restart in mini view'
@@ -147,9 +161,14 @@ try {
     $search.SetValue('History fixture')
     Wait-Until { $grid.Current.RowCount -eq 2 -and (Cell $grid 0 1) -eq 'Failed' -and
         (Cell $grid 1 1) -eq 'Completed' } 'restored history without the source journal'
+    Wait-Until { (Test-Path -LiteralPath $historyFile) -and (Test-Path -LiteralPath $attentionFile) } 'renamed data directory migration'
+    if ((Get-FileHash -LiteralPath $legacyHistoryFile).Hash -ne $legacyHistoryHash -or
+        (Get-FileHash -LiteralPath $legacyAttentionFile).Hash -ne $legacyAttentionHash) {
+        throw 'Migration modified the legacy history or alerts.'
+    }
     if (-not [HistoryWindowTest]::PostMessage([IntPtr]$dashboard.Current.NativeWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) -or
         -not $process.WaitForExit(10000) -or $process.ExitCode -ne 0) { throw 'Restarted fixture did not close cleanly' }
-    Write-Output 'PASS session history buttons, active filters, timestamps, outcomes, search, session actions and encrypted persistence across restart'
+    Write-Output 'PASS history navigation, encrypted persistence and non-destructive migration from Agent Monitor'
 }
 finally {
     if ($null -ne $process) {
@@ -158,6 +177,10 @@ finally {
     }
     [IO.File]::Delete($historyFile)
     [IO.File]::Delete($attentionFile)
+    if ($createdLegacy) {
+        [IO.File]::Delete($legacyHistoryFile)
+        [IO.File]::Delete($legacyAttentionFile)
+    }
     foreach ($directory in @($session, $stale)) {
         foreach ($file in @('workspace.yaml', 'events.jsonl', "inuse.$PID.lock")) { [IO.File]::Delete((Join-Path $directory $file)) }
     }
