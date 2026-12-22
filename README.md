@@ -2,6 +2,92 @@
 
 A native, read-only Windows desktop companion for Microsoft Scout, VS Code, and GitHub Copilot on Windows. Shows chat titles, activity evidence, waits, quiet sessions, and recently finished turns. Includes source/workspace search, active-only filtering, always-on-top, a tray icon, and a button to bring the selected chat's application forward. Refreshes every two seconds.
 
+## What it does
+
+| Capability | How it helps |
+| --- | --- |
+| **Monitor multiple agent apps** | See Scout, VS Code/Insiders, GitHub Copilot desktop, and Copilot CLI sessions together, identified by their saved titles and source. |
+| **Keep a floating status view** | Watch running agents, tool activity, approval/input waits, and recent completions in a draggable, resizable, always-on-top mini window. Stale sessions move to the bottom and disappear after one hour. |
+| **Find the session that needs you** | Different chimes signal completion, approval, input, and failure. An unread banner and **Attention (N)** identify the session, reason, and time; refreshes do not repeatedly replay the same alert. |
+| **Review previous runs** | **Session history** opens a searchable view of the latest 200 runs with start/end evidence and outcomes. History, unread alerts, and preferences survive restarts using current-user Windows protection. |
+| **Return to an agent** | Open a selected session from the mini window, dashboard, history, or attention list. Scout supports verified exact-chat selection; other sources may open the app or session folder for manual selection. |
+| **Avoid misleading completion** | Pending background PowerShell work keeps a session active even after its assistant reply finishes. Unknown, stale, and incomplete evidence is not treated as success. |
+| **Stay out of the way** | A single interactive instance serves both views. Extra launches restore it; monitoring does not automatically switch chats, approve requests, or steal focus. |
+
+Status text accompanies the colors, so color is not the only signal. Monitoring is
+based on local saved evidence, not a universal real-time agent API; see
+[status meanings](#status-meaning) and [VS Code limitations](#vs-code-evidence-and-limitations).
+
+## Screenshots
+
+These are captures of the **v1.0.0 application**, populated entirely with **fictional
+demo sessions**. They contain no real chats, credentials, or personal paths. Sound
+playback was disabled during capture. Click an image for its full-resolution view.
+
+[![Overview of Agent Monitor's mini window, dashboard, saved session history, and attention alerts](docs/screenshots/overview.png)](docs/screenshots/overview.png)
+
+<details>
+<summary><strong>1. Floating mini window — follow agents without leaving your work</strong></summary>
+
+The compact view shows each session's source, title, and status. Blue/cyan rows are
+working, amber/purple rows need approval or input, green rows have completed, and
+red rows indicate errors. The gray stale row stays at the bottom. The unread banner
+names the most recent session needing attention; **Dashboard**, **Session history**,
+and **Attention** provide access to the full views.
+
+[![Floating mini window with fictional running, approval, input, tool, error, completed, and stale sessions](docs/screenshots/mini-window.png)](docs/screenshots/mini-window.png)
+
+</details>
+
+<details>
+<summary><strong>2. Dashboard — search and compare all monitored sessions</strong></summary>
+
+The dashboard combines live counts, title/source/workspace search, an **Active only**
+filter, and per-session activity, model, and update times. Selecting a row exposes
+its identity and supporting evidence. Clear **Active only** to include idle and
+completed sessions, as shown here.
+
+[![Full dashboard displaying source labels, colored statuses, session titles, activity, model, timestamps, and selected-session evidence](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png)
+
+</details>
+
+<details>
+<summary><strong>3. Session history — see when runs started and how they ended</strong></summary>
+
+Click **Session history** to switch to saved run records. Completed and failed
+runs have explicit end times; ongoing or uncertain runs show **Not observed**
+instead of invented completion timestamps. The **Record** column distinguishes
+work observed by the monitor from the last saved turn supplied by a source app.
+**Back to dashboard** returns to the current-session view.
+
+[![Saved session history with start and end times, completed and failed outcomes, ongoing runs, and a stale record sorted last](docs/screenshots/session-history.png)](docs/screenshots/session-history.png)
+
+</details>
+
+<details>
+<summary><strong>4. Attention alerts — know which agent made the sound</strong></summary>
+
+The attention list records the exact session, source, reason, and timestamp for each
+alert. **NEW** entries remain unread until **Mark seen** or **Mark all seen** is used.
+The session-opening action takes you back to the relevant source; **Sound alerts**
+can mute playback without discarding alerts. The legend explains the four sound
+patterns.
+
+[![Attention list attributing failed, completed, input, and approval alerts to fictional sessions, with acknowledgment and sound controls](docs/screenshots/attention-alerts.png)](docs/screenshots/attention-alerts.png)
+
+</details>
+
+## Build or adapt it for your platform
+
+Use the **[platform-aware build prompt](docs/platform-aware-build-prompt.md)** to
+recreate this functionality with a coding assistant. It starts by detecting the
+build host and intended target, then covers source adapters, the mini/dashboard
+UI, persistent history, sounds, privacy, testing, and OS-appropriate packaging.
+
+The current release is **Windows 11 x64 only**. The prompt explains how to evaluate
+a Windows, macOS, or Linux implementation, including ARM64 and remote/headless
+constraints; it does not make the existing executable cross-platform.
+
 ## Download and install
 
 Download from [GitHub Releases](https://github.com/mainred/agent-monitor/releases).
